@@ -127,7 +127,7 @@ class SpellCheckService {
     'yoga', 'walking', 'hiking', 'biking', 'swimming', 'drawing',
     'writing', 'studying', 'learning', 'planning', 'organizing',
     'laundry', 'shopping', 'bills', 'banking', 'gardening',
-    'socializing', 'networking', 'reading', 'painting', 'photography',
+    'socializing', 'networking', 'painting', 'photography',
     'podcast', 'music', 'tv', 'youtube',
   };
 }
