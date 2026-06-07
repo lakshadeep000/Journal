@@ -17,6 +17,62 @@ class SpellCheckService {
     return _dict.contains(word.toLowerCase());
   }
 
+  String suggestCorrection(String word) {
+    if (word.isEmpty || word.length <= 1) return word;
+    final lower = word.toLowerCase();
+    if (_dict.contains(lower)) return word;
+
+    String best = word;
+    int bestDist = 3;
+    for (final entry in _dict) {
+      if ((entry.length - lower.length).abs() > 2) continue;
+      final dist = _levenshtein(lower, entry);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = entry;
+      }
+    }
+    return bestDist < 3 ? (RegExp(r'^[A-Z]').hasMatch(word) ? _capitalize(best) : best) : word;
+  }
+
+  String autoCorrect(String text) {
+    final buf = StringBuffer();
+    final wordBuf = StringBuffer();
+    for (var i = 0; i < text.length; i++) {
+      final char = text[i];
+      if (RegExp(r'[a-zA-Z]').hasMatch(char)) {
+        wordBuf.write(char);
+      } else {
+        if (wordBuf.isNotEmpty) {
+          buf.write(suggestCorrection(wordBuf.toString()));
+          wordBuf.clear();
+        }
+        buf.write(char);
+      }
+    }
+    if (wordBuf.isNotEmpty) {
+      buf.write(suggestCorrection(wordBuf.toString()));
+    }
+    return buf.toString();
+  }
+
+  int _levenshtein(String a, String b) {
+    final m = a.length, n = b.length;
+    final dp = List.generate(m + 1, (_) => List.filled(n + 1, 0));
+    for (var i = 0; i <= m; i++) dp[i][0] = i;
+    for (var j = 0; j <= n; j++) dp[0][j] = j;
+    for (var i = 1; i <= m; i++) {
+      for (var j = 1; j <= n; j++) {
+        dp[i][j] = (a[i - 1] == b[j - 1])
+            ? dp[i - 1][j - 1]
+            : 1 + [dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]].reduce((x, y) => x < y ? x : y);
+      }
+    }
+    return dp[m][n];
+  }
+
+  String _capitalize(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
   static const _commonWords = {
     'a', 'about', 'above', 'across', 'add', 'after', 'again', 'against',
     'ago', 'all', 'almost', 'alone', 'along', 'already', 'also', 'although',

@@ -38,7 +38,11 @@ class _InputAreaState extends State<InputArea> {
   }
 
   void _submitLog(String text) {
-    widget.onLogSubmitted(text);
+    final corrected = _spellCheck.autoCorrect(text);
+    if (corrected != text) {
+      _textController.text = corrected;
+    }
+    widget.onLogSubmitted(corrected);
     _textController.clear();
   }
 
